@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Aşk Testimiz 💌</title>
+
+<style>
+body{
+    margin:0;
+    font-family: "Arial", sans-serif;
+    background:#ffe6f2;
+    color:#333;
+}
+
+#app{
+    max-width:900px;
+    margin:0 auto;
+    padding:20px;
+    text-align:center;
+}
+
+.card{
+    background:white;
+    border-radius:16px;
+    padding:16px;
+    margin-bottom:16px;
+    box-shadow:0 4px 12px rgba(0,0,0,.08);
+}
+
+.option{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    padding:10px;
+    border:1px solid #ddd;
+    border-radius:12px;
+    margin:8px 0;
+    cursor:pointer;
+}
+
+.option:hover{
+    background:#fff5fa;
+}
+
+.icon{
+    font-weight:bold;
+    font-size:20px;
+    min-width:24px;
+}
+
+.correct{ color:green; }
+.wrong{ color:red; }
+
+button{
+    padding:12px 20px;
+    border:none;
+    border-radius:20px;
+    background:#ff66b2;
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+}
+
+/* SON SAYFA (MEKTUP EKRANI) */
+#letterPage{
+    display:none;
+    position:fixed;
+    top:0; left:0;
+    width:100%;
+    height:100%;
+    background:linear-gradient(#ffb6d9, #ffe6f2);
+    justify-content:center;
+    align-items:center;
+    flex-direction:column;
+}
+
+.envelope{
+    width:260px;
+    height:180px;
+    background:white;
+    border-radius:20px;
+    box-shadow:0 6px 15px rgba(0,0,0,.15);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:18px;
+    font-weight:bold;
+    color:#ff66b2;
+    cursor:pointer;
+    transition:transform .4s;
+}
+
+.envelope:hover{
+    transform:scale(1.05);
+}
+
+#letterBox{
+    display:none;
+    background:white;
+    max-width:700px;
+    padding:20px;
+    border-radius:16px;
+    box-shadow:0 4px 12px rgba(0,0,0,.15);
+    margin-top:20px;
+    white-space:pre-line;
+    animation: fadeIn .8s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from{opacity:0; transform:translateY(10px);}
+    to{opacity:1; transform:translateY(0);}
+}
+</style>
+</head>
+
+<body>
+<div id="app">
+<h2>💌 Bizim Aşk Testimiz 💌</h2>
+<div id="quiz"></div>
+<button id="finishBtn" onclick="finishQuiz()" style="display:none">Sonucu Gör 💖</button>
+</div>
+
+<!-- MEKTUP SAYFASI -->
+<div id="letterPage">
+    <div class="envelope" onclick="showLetter()">
+        📩 Mektubunu okumak için tıkla
+    </div>
+    <div id="letterBox"></div>
+</div>
+
+<script>
+// ================= SORULAR =================
+const QUESTIONS = [
+  {
+    text: "İlk fotoğrafımızı nerede çekilmiştik?",
+    options: ["Sahilde","Kafede","Otobüste","Sokakta yürürken"],
+    correctIndex: 2
+  },
+  {
+    text: "En sevdiğim çiçek hangisi?",
+    options: ["Yasemin","Nergis","Leylak","Lilyum"],
+    correctIndex: 1
+  },
+  {
+    text: "Sana ilk aldığım hediye neydi?",
+    options: ["Parfüm","Bileklik","Kalpli bardak","1984 özel seri"],
+    correctIndex: 3
+  },
+  {
+    text: "Senin bana aldığın ilk hediye neydi?",
+    options: ["Baş ucu ışığı","Çiçekli kolye","Kırmızı gül","Pandora bileklik"],
+    correctIndex: 2
+  },
+  {
+    text: "Tartışmalarda ilk kim özür diler?",
+    options: ["Mertkan","Mertkan","Mertkan","Mertkan"],
+    correctIndex: 1-2-3-4
+  }
+];
+
+// ================= MEKTUPLAR =================
+const LETTERS_BY_WRONG = {
+0: `Sıfır yanlış…
+Bu testten sadece tam puan almakla kalmadın, aslında beni ne kadar iyi tanıdığını da bir kez daha gösterdin.
+İlk fotoğrafımızdan ilk hediyemize, küçük detaylarımızdan büyük duygularımıza kadar her şeyi hatırlaman benim için inanılmaz değerli. Seninle paylaştığım her an, her anı, her küçük ayrıntı bana neden seninle olmak istediğimi tekrar hatırlatıyor.
+Beni bu kadar iyi tanıyan, anlayan ve seven birinin yanında olduğum için çok şanslıyım.
+Her zaman yanımda ol, çünkü ben seninle kendimi evimde hissediyorum.
+Seni çok seviyorum. 💖`,
+
+1: `Bir yanlışın var ama affedebilirim.
+Bazı detayları kaçırmış olsan bile, bizim için önemli olan şeyleri hep hissettin. Yanımda olduğun her an, beni gördüğün, dinlediğin ve sevdiğin için minnettarım.
+Belki testte tam puan alamadın ama kalbimde her zaman tam puansın. 💕
+Seni çok seviyorum.`,
+
+2: `İki yanlış… Sınıfta kaldın aşkım. Ama yine de seni seviyorum bundan sonra unutmazsın hıh.
+İlk fotoğrafımızdan ilk hediyemize kadar her şey, seninle birlikte biriktirdiğimiz anılar ve ben bunların her birini çok seviyorum.
+Biraz şaşırmış olabilirsin ama yine de benim için en doğru kişisin.
+Seni çok seviyorum. 💖`
+};
+
+// ================= TEST MANTIĞI =================
+let wrongCount = 0;
+
+function buildQuiz(){
+  const quiz = document.getElementById('quiz');
+
+  QUESTIONS.forEach((q, qi) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    const title = document.createElement('h4');
+    title.textContent = (qi+1) + ") " + q.text;
+    card.appendChild(title);
+
+    q.options.forEach((opt, oi) => {
+      const row = document.createElement('div');
+      row.className = 'option';
+      row.onclick = () => selectOption(qi, oi, row);
+
+      const icon = document.createElement('span');
+      icon.className = 'icon';
+      icon.textContent = '○';
+
+      const label = document.createElement('span');
+      label.textContent = opt;
+
+      row.appendChild(icon);
+      row.appendChild(label);
+      card.appendChild(row);
+    });
+
+    quiz.appendChild(card);
+  });
+
+  document.getElementById('finishBtn').style.display = 'inline-block';
+}
+
+function selectOption(qIndex, optIndex, row){
+  const q = QUESTIONS[qIndex];
+  const icons = row.parentElement.querySelectorAll('.icon');
+  icons.forEach(i => {
+    i.textContent = '○';
+    i.classList.remove('correct','wrong');
+  });
+
+  const icon = row.querySelector('.icon');
+
+  if(optIndex === q.correctIndex){
+    icon.textContent = '✔';
+    icon.classList.add('correct');
+  } else {
+    icon.textContent = '✖';
+    icon.classList.add('wrong');
+    wrongCount++;
+  }
+}
+
+function finishQuiz(){
+  document.getElementById('app').style.display = 'none';
+  document.getElementById('letterPage').style.display = 'flex';
+}
+
+function showLetter(){
+  const letter = LETTERS_BY_WRONG[wrongCount] || 
+  "Bu yanlış sayısı için mektup yok.";
+  document.getElementById('letterBox').textContent = letter;
+  document.getElementById('letterBox').style.display = 'block';
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
